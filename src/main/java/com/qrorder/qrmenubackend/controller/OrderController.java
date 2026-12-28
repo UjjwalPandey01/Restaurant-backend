@@ -5,6 +5,7 @@ import com.qrorder.qrmenubackend.dto.UpdateOrderStatusRequest;
 import com.qrorder.qrmenubackend.entity.Order;
 import com.qrorder.qrmenubackend.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,7 +36,11 @@ public class OrderController {
     }
 
     @PatchMapping("/{orderId}/status")
-    public Order updateOrderStatus(@PathVariable Long orderId, @RequestBody UpdateOrderStatusRequest req) {
-        return orderService.updateOrderStatus(orderId, req);
+    public Order updateOrderStatus(
+            @PathVariable Long orderId,
+            @RequestBody UpdateOrderStatusRequest req,
+            Authentication auth
+    ) {
+        return orderService.updateOrderStatus(orderId, req, auth);
     }
 }

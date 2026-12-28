@@ -10,6 +10,7 @@ import com.qrorder.qrmenubackend.repository.MenuItemRepository;
 import com.qrorder.qrmenubackend.repository.OrderRepository;
 import com.qrorder.qrmenubackend.repository.RestaurantRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,14 +90,29 @@ public class OrderService {
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
     }
 
-    public Order updateOrderStatus(Long orderId, UpdateOrderStatusRequest req) {
+    public Order updateOrderStatus(Long orderId, UpdateOrderStatusRequest req, Authentication auth) {
         Order order = getOrderById(orderId);
+        boolean isAdmin = hasRole(auth, "ROLE_ADMIN");
+        boolean isKitchen = hasRole(auth, "ROLE_KITCHEN");
+        boolean isCashier = hasRole(auth, "ROLE_CASHIER");
+
         if (req.getOrderStatus() != null) {
+            if (!isAdmin && !isKitchen) {
+                throw new IllegalArgumentException("Only Kitchen or Admin can update cooking status");
+            }
             order.setOrderStatus(req.getOrderStatus());
         }
         if (req.getPaymentStatus() != null) {
+            if (!isAdmin && !isCashier) {
+                throw new IllegalArgumentException("Only Cashier or Admin can update payment status");
+            }
             order.setPaymentStatus(req.getPaymentStatus());
         }
         return orderRepository.save(order);
+    }
+
+    private boolean hasRole(Authentication auth, String role) {
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals(role));
     }
 }
