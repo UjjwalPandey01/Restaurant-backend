@@ -16,7 +16,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 
-@Component
+// Disabled so Neon DB starts completely empty for manual cafe & user setup.
+// Uncomment @Component below if you ever want to re-seed demo data.
+// @Component
 public class DataSeeder implements CommandLineRunner {
 
     @Autowired
