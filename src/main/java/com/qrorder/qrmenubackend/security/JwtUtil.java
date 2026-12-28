@@ -19,7 +19,7 @@ public class JwtUtil {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final long EXPIRATION_SECONDS = 12 * 60 * 60; // 12 hours
 
-    @Value("${jwt.secret:qr-menu-default-dev-secret-key-change-in-prod-32chars}")
+    @Value("${jwt.secret}")
     private String secret;
 
     public String generateToken(String username, String role, Long restaurantId) {

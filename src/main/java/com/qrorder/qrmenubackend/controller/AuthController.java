@@ -62,9 +62,11 @@ public class AuthController {
             throw new IllegalArgumentException("Username already exists");
         }
 
-        Long restId = req.getRestaurantId() != null ? req.getRestaurantId() : 1L;
-        Restaurant restaurant = restaurantRepository.findById(restId)
-                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found: " + restId));
+        if (req.getRestaurantId() == null) {
+            throw new IllegalArgumentException("restaurantId is required");
+        }
+        Restaurant restaurant = restaurantRepository.findById(req.getRestaurantId())
+                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found: " + req.getRestaurantId()));
 
         StaffUser user = new StaffUser();
         user.setRestaurant(restaurant);
